@@ -28,11 +28,13 @@ test('non-default settings are included', () => {
     .toBe('https://x.github.io/meiro-chat/overlay.html?channel=bob&fade=0');
 });
 
-test('mirrored is added only when on', () => {
-  expect(buildOverlayUrl(base, { channel: 'bob', fade: 30, size: 100, mirrored: true }))
-    .toBe('https://x.github.io/meiro-chat/overlay.html?channel=bob&mirrored=1');
-  expect(buildOverlayUrl(base, { channel: 'bob', fade: 30, size: 100, mirrored: false }))
-    .toBe('https://x.github.io/meiro-chat/overlay.html?channel=bob');
+test.each([
+  ['left', ''],
+  ['right', '&mirrored=1'],
+  ['center', '&position=center'],
+] as const)('position %s adds %j', (position, extra) => {
+  expect(buildOverlayUrl(base, { channel: 'bob', fade: 30, size: 100, position }))
+    .toBe(`https://x.github.io/meiro-chat/overlay.html?channel=bob${extra}`);
 });
 
 test('works with a local dev base', () => {

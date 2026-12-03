@@ -91,6 +91,13 @@
   .mirrored .msg.thread { border-left: 0; border-right: 3px solid var(--accent-strong); }
   .mirrored .reply { margin: 0 -12px 4px 0; flex-direction: row-reverse; }
 
+  /* Centered (?position=center): flat, since a tilt has no natural direction in the middle. */
+  main.center { padding: 10px 10px 12px; transform: none; text-align: center; }
+  .center .msg { padding: 0 4px; }
+  .center .head { justify-content: center; margin-left: 0; }
+  .center .msg.thread { border-left: 0; }
+  .center .reply { width: fit-content; max-width: 100%; margin: 0 auto 4px; }
+
   /* Shown only when the link has no channel. */
   .hint { margin: auto 0; color: var(--muted); font-size: 16px; }
 </style>

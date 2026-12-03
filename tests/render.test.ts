@@ -154,3 +154,14 @@ test('fade time counts from arrival, so a wrong PC clock does not hide messages'
     vi.useRealTimers();
   }
 });
+
+test.each([
+  ['', false, false],
+  ['&mirrored=1', true, false],
+  ['&position=center', false, true],
+])('position classes for %j', (extra, mirrored, center) => {
+  const root = document.createElement('main');
+  createOverlay(root, readConfig(`?fade=0${extra}`));
+  expect(root.classList.contains('mirrored')).toBe(mirrored);
+  expect(root.classList.contains('center')).toBe(center);
+});

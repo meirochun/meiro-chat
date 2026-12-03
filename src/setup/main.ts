@@ -1,3 +1,4 @@
+import type { Position } from '../overlay/config';
 import { buildOverlayUrl, normalizeChannel } from './link';
 
 const STORAGE_KEY = 'meiro-chat:setup';
@@ -13,9 +14,10 @@ const fadeInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="
 const sideInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="side"]')];
 const scene = preview.closest('.scene')!;
 
-type Saved = { channel: string; fade: number; size: number; mirrored: boolean };
+type Saved = { channel: string; fade: number; size: number; position: Position };
 
-function load(): Partial<Saved> {
+// `mirrored` is what earlier versions saved.
+function load(): Partial<Saved> & { mirrored?: boolean } {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
   } catch {
@@ -36,7 +38,7 @@ function current(): Saved {
     channel: channelInput.value,
     fade: Number(fadeInputs.find(i => i.checked)?.value ?? 30),
     size: Number(sizeInput.value),
-    mirrored: sideInputs.find(i => i.checked)?.value === 'right',
+    position: (sideInputs.find(i => i.checked)?.value ?? 'left') as Position,
   };
 }
 
@@ -48,7 +50,8 @@ function update() {
   save(s);
   sizeValue.textContent = `${s.size}%`;
   // Move the preview to the side of the stand-in scene it will sit on in OBS.
-  scene.classList.toggle('mirrored', s.mirrored);
+  scene.classList.toggle('mirrored', s.position === 'right');
+  scene.classList.toggle('center', s.position === 'center');
 
   const channel = normalizeChannel(s.channel);
   const typed = s.channel.trim() !== '';
@@ -64,7 +67,8 @@ function update() {
   const params = new URLSearchParams({ demo: '1' });
   if (s.fade !== 30) params.set('fade', String(s.fade));
   if (s.size !== 100) params.set('size', String(s.size));
-  if (s.mirrored) params.set('mirrored', '1');
+  if (s.position === 'right') params.set('mirrored', '1');
+  if (s.position === 'center') params.set('position', 'center');
   const src = `./overlay.html?${params}`;
   if (src === lastPreview) return;
   clearTimeout(previewTimer);
@@ -75,7 +79,7 @@ async function copy() {
   const channel = normalizeChannel(channelInput.value);
   if (!channel) return;
   const s = current();
-  const link = buildOverlayUrl(new URL('.', location.href).href, { channel, fade: s.fade, size: s.size, mirrored: s.mirrored });
+  const link = buildOverlayUrl(new URL('.', location.href).href, { channel, fade: s.fade, size: s.size, position: s.position });
   try {
     await navigator.clipboard.writeText(link);
     copyNote.className = 'note ok';
@@ -90,7 +94,7 @@ const saved = load();
 if (typeof saved.channel === 'string') channelInput.value = saved.channel;
 if (typeof saved.size === 'number') sizeInput.value = String(saved.size);
 for (const input of fadeInputs) input.checked = Number(input.value) === (saved.fade ?? 30);
-for (const input of sideInputs) input.checked = input.value === (saved.mirrored === true ? 'right' : 'left');
+for (const input of sideInputs) input.checked = input.value === (saved.position ?? (saved.mirrored === true ? 'right' : 'left'));
 
 channelInput.addEventListener('input', update);
 sizeInput.addEventListener('input', update);

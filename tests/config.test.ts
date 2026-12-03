@@ -2,7 +2,7 @@ import { readConfig } from '../src/overlay/config';
 
 test('defaults match the original overlay', () => {
   expect(readConfig('')).toEqual({
-    channel: null, demo: false, mirrored: false, fadeOutSeconds: 30, nameSize: 20, textSize: 18, emoteSize: 32, maxRows: 60,
+    channel: null, demo: false, position: 'left', fadeOutSeconds: 30, nameSize: 20, textSize: 18, emoteSize: 32, maxRows: 60,
   });
 });
 
@@ -31,8 +31,18 @@ test('demo flag', () => {
   expect(readConfig('?demo=1').demo).toBe(true);
 });
 
-test('mirrored only for mirrored=1', () => {
-  expect(readConfig('?mirrored=1').mirrored).toBe(true);
-  expect(readConfig('?mirrored=0').mirrored).toBe(false);
-  expect(readConfig('?mirrored=true').mirrored).toBe(false);
+test.each([
+  ['', 'left'],
+  ['?mirrored=1', 'right'],
+  ['?mirrored=0', 'left'],
+  ['?mirrored=true', 'left'],
+  ['?position=left', 'left'],
+  ['?position=right', 'right'],
+  ['?position=Center', 'center'],
+  ['?position=center&mirrored=1', 'center'],
+  ['?position=left&mirrored=1', 'left'],
+  ['?position=middle', 'left'],
+  ['?position=middle&mirrored=1', 'right'],
+])('position from %j → %s', (search, position) => {
+  expect(readConfig(search).position).toBe(position);
 });

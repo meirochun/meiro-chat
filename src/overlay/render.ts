@@ -45,7 +45,8 @@ export function createOverlay(root: HTMLElement, config: OverlayConfig) {
   style.setProperty('--name-size', `${config.nameSize}px`);
   style.setProperty('--text-size', `${config.textSize}px`);
   style.setProperty('--emote-size', `${config.emoteSize}px`);
-  root.classList.toggle('mirrored', config.mirrored);
+  root.classList.toggle('mirrored', config.position === 'right');
+  root.classList.toggle('center', config.position === 'center');
 
   // The last chat group, so consecutive messages from one user share a single name.
   let lastGroup: { node: HTMLElement; userId: string } | null = null;
