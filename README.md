@@ -2,7 +2,9 @@
 
 A 3D chat overlay for your Twitch stream. No login, nothing to install.
 
-![The setup page with a live preview of the chat](public/setup.png)
+| Left | Center | Right |
+|:---:|:---:|:---:|
+| ![Chat overlay on the left side, tilted into the scene](public/left-side.png) | ![Chat overlay centered, flat](public/center.png) | ![Chat overlay on the right side, mirrored](public/right-side.png) |
 
 Messages tilt into the scene, names glow in each chatter's color, and lines rise in and fade out on their own.
 Emotes, replies, mentions, `/me` messages and mod/VIP/sub badges are shown. When a mod deletes a message or times
@@ -24,7 +26,8 @@ The setup page writes these for you. You can also edit the link by hand:
 |---|---|---|
 | `channel` | -- | Twitch channel to show |
 | `fade` | `30` | Seconds before a message fades out (`0` = never) |
-| `mirrored` | -- | Mirrors the chat |
+| `position` | `left` | `left`, `center` (flat, centered text) or `right` |
+| `mirrored` | -- | `1` is the same as `position=right`; `position` wins if both are set |
 | `size` | `100` | Overall size in percent (scales the three sizes below) |
 | `nameSize` | `20` | Username font size (px) |
 | `textSize` | `18` | Message font size (px) |
@@ -57,7 +60,7 @@ npm test
 npm run build   # static site in dist/
 ```
 
-Pushing to `main` deploys to GitHub Pages through `.github/workflows/pages.yml`
+Pushing to `master` deploys to GitHub Pages through `.github/workflows/pages.yml`
 (enable it once under **Settings → Pages → Source: GitHub Actions**).
 
 Born on stream as part of SetupStream, a C# Twitch toolkit. MIT licensed.
